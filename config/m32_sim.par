@@ -1,0 +1,20 @@
+M32sim
+;;;;;;;;;;;;; Parameter file for mkcmd.pro ;;;;;;;;;;;;;;;;
+;;;;;;;;;;;;; Don't change order of parameters ;;;;;;;;;;;;
+AGES = [1.0,5.,13.]          ;; ages in Gyr (vector or single scalar)
+SFH = [0.1,0.45,0.45] ;; relative contribution of each age component (arbitrary
+		     ;;							units)
+FEH =  [0.,0.,-0.3]           ;; [Fe/H] in dex for each age component
+SBK = 13.6	     ;; K-band central surface brightness (mags per arcsec^2)
+IMF = 2.35	     ;; IMF slope (2.35 for Salpeter)
+DMOD = 24.3	     ;; distance modulus
+A_K = 0.023	     ;; absorption by dust in K-band
+sigred = 0.0	     ;; width of the Gaussian absorption distribution A_K
+a = 0.18	     ;; scale length (arcsec)
+rmid = 109.0	     ;; radius of field from center of galaxy (arcsec)
+FOV = 25.4	     ;; diameter of field of view (arcsec)
+npix = 2048.	     ;; length of detector in pixels
+nr = ((r/a)^2+1)^(-0.6) ;; spatial distribution function (function of r and a)
+MINMASS = [0.69,0.68,0.61]	     ;; minimum mass to consider (solar masses)
+K_LF = 'M32LFsim.dat'    ;; File in which to store K-band luminosity function
+MAXSTAR = 2e7	     ;; maximum number of stars to simulate
