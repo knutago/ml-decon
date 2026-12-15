@@ -60,7 +60,7 @@ class ImageConfig:
 
 @dataclass
 class LuminosityFunctionConfig:
-    # Local copy of Monachesi et al. (2011) Table 5; downloaded to this path if absent.
+    # Local copy of Monachesi et al. (2011) Table 5; see dataset/published_lf.py.
     published_table: str
     out_dir: str
     fit_min_mag: float = 24.0  # F555W range over which the sim/published scale is fit

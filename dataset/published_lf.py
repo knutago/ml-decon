@@ -6,15 +6,15 @@ Library only; used by script/compare_lf.py:
 
 The reference is Monachesi et al. (2011, ApJ 727, 55), Table 5, field F1: counts per bin of
 dereddened F555W_0 magnitude, raw (N), completeness-corrected (N_corr), and with colour
-> 0.75 (N_col). The machine-readable table is downloaded once from the journal and cached
-at a path from config, since it is data and stays out of the repo.
+> 0.75 (N_col). The machine-readable table is data and stays out of the repo: download it
+once from PUBLISHED_TABLE_URL to the path in config. It is not fetched automatically because
+the journal site refuses non-browser clients.
 
 Design note: the comparison fits one multiplicative scale because the simulated field and
 the published one differ in area and surface brightness; the scale's constancy across
 magnitude ranges, not its value, says whether the LF shapes agree.
 """
 
-import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -24,21 +24,16 @@ PUBLISHED_TABLE_URL = ("https://iopscience.iop.org/0004-637X/727/1/55/suppdata/"
 PUBLISHED_COLUMNS = ("mag", "N", "Ncorr", "Ncol")
 
 
-def download_published_table(path, url=PUBLISHED_TABLE_URL):
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(request) as response:
-        Path(path).write_bytes(response.read())
-
-
 def load_published_table(path):
     """Table 5 as a dict of arrays (mag, N, Ncorr, Ncol) sorted by mag, plus the bin width.
 
     The table prints three side-by-side blocks of (F555W_0, N, N_corr, N_col) per line;
     they are unwrapped into one list. Bin centres are rounded in the table, so the width
-    comes from a linear fit of centre against index. Downloads the table if `path` is absent.
+    comes from a linear fit of centre against index.
     """
     if not Path(path).exists():
-        download_published_table(path)
+        raise FileNotFoundError(f"{path} does not exist; download Table 5 from "
+                                f"{PUBLISHED_TABLE_URL} and save it there")
     rows = []
     for line in Path(path).read_text().splitlines():
         values = [value.strip() for value in line.strip().split("\t") if value.strip()]
@@ -65,6 +60,9 @@ def fit_scale(published_counts, simulated_counts, raw_counts, magnitude, min_mag
     """
     used = ((magnitude >= min_mag) & (magnitude <= max_mag)
             & (raw_counts > 0) & (simulated_counts > 0))
+    if not used.any():
+        raise ValueError(f"no bins in {min_mag}-{max_mag} with both published and "
+                         f"simulated counts")
     log_ratio = np.log10(published_counts[used] / simulated_counts[used])
     weight = np.log(10) ** 2 * raw_counts[used]
     log_scale = np.sum(weight * log_ratio) / np.sum(weight)

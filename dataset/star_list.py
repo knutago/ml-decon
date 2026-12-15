@@ -35,7 +35,7 @@ import numpy as np
 from dataset.isochrone import read_isochrone
 
 LOWEST_STELLAR_MASS = 0.1  # M_sun; lower limit of the IMF integrals
-UNRESOLVED_MASS_SAMPLES = 101  # mass grid for the light below minmass
+UNRESOLVED_MASS_SAMPLES = 101  # mass grid for the light below minmass; image_sim uses it too
 LUMINOSITY_FUNCTION_BIN = 0.5  # mag
 LUMINOSITY_FUNCTION_MAX = 50.0  # mag; brighter-than limit of the tabulated LF
 

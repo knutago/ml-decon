@@ -35,14 +35,12 @@ import numpy as np
 
 from dataset.isochrone import read_isochrone
 from dataset.star_list import (
+    UNRESOLVED_MASS_SAMPLES,
     extinction_ratios,
     radial_profile,
     resolved_fractions,
     unresolved_flux_moments,
 )
-
-UNRESOLVED_MASS_SAMPLES = 400  # mass grid for the unresolved-light integrals
-
 
 FFT_PRIMES = (2, 3, 5, 7, 11)
 

@@ -12,7 +12,7 @@ star_list:
   extinction_law: ccm
 
 image:
-  star_list_file: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/stars.dat
+  star_list_file: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run/stars.dat
   out_dir: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run
   bands:
     # Zeropoints: ACS/HRC infinite-aperture VEGAMAG for 1 e-/s (Sirianni et al. 2005).

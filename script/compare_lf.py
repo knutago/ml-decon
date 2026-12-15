@@ -5,8 +5,10 @@
 Bins image.star_list_file onto the published bin grid, fits one multiplicative scale over
 luminosity_function.fit_min_mag..fit_max_mag, prints how constant that scale is across
 magnitude ranges, and writes lf_comparison.csv, lf_comparison.png and resolved_config.yaml
-into luminosity_function.out_dir. The published magnitudes are dereddened (F555W_0); the
-simulated ones include the par file's extinction.
+into luminosity_function.out_dir. The published magnitudes are dereddened (F555W_0), so the
+par file's mean extinction, scaled to F555W by the configured law, is subtracted from the
+simulated ones first. Per-star scatter (sigred) is not removed: the star list does not keep
+each star's draw.
 """
 
 import csv
@@ -22,6 +24,7 @@ import matplotlib.pyplot as plt
 from dataset.image_sim import read_star_list
 from dataset.published_lf import fit_scale, load_published_table
 from dataset.sim_config import dump_simulation_config, load_simulation_config
+from dataset.star_list import extinction_ratios, load_population
 
 COMPARISON_BAND = "F555W"  # the published table's band
 CONSTANCY_RANGES = [(22.4, 28.2), (23.5, 27.0), (24.0, 25.0), (25.0, 26.0), (26.0, 27.0),
@@ -77,7 +80,7 @@ def plot_comparison(table, simulated, width, scale, scatter, settings, path):
     bottom.axvspan(settings.fit_min_mag, settings.fit_max_mag, color="k", alpha=0.06,
                    zorder=0)
     bottom.set_yscale("log")
-    bottom.set_xlabel("$F555W$   (published: dereddened $F555W_0$)")
+    bottom.set_xlabel("dereddened $F555W_0$")
     bottom.set_ylabel("$N_{\\rm corr}$ / $N_{\\rm sim}$")
     bottom.legend(fontsize=9)
     bottom.grid(alpha=0.25)
@@ -97,9 +100,15 @@ def main():
     print(f"published: {len(magnitude)} bins, {magnitude[0]:.2f}-{magnitude[-1]:.2f}, "
           f"width {width:.4f} mag, sum(N)={raw.sum():.0f} sum(Ncorr)={published.sum():.0f}")
 
-    simulated_magnitude = read_star_list(config.image.star_list_file)[COMPARISON_BAND]
-    print(f"simulation: {len(simulated_magnitude)} stars, {COMPARISON_BAND} "
-          f"{simulated_magnitude.min():.2f}-{simulated_magnitude.max():.2f}")
+    population = load_population(config.star_list.par_file)
+    extinction = population["a_ref"] * extinction_ratios(
+        [COMPARISON_BAND.lower()], config.star_list.reference_band.lower(),
+        config.star_list.extinction_law, config.star_list.r_v)[0]
+    simulated_magnitude = (read_star_list(config.image.star_list_file)[COMPARISON_BAND]
+                           - extinction)
+    print(f"simulation: {len(simulated_magnitude)} stars, {COMPARISON_BAND}_0 "
+          f"{simulated_magnitude.min():.2f}-{simulated_magnitude.max():.2f} "
+          f"(A_{COMPARISON_BAND} = {extinction:.3f} removed)")
     simulated = np.histogram(simulated_magnitude, bins=edges)[0].astype(float)
 
     scale, total, scatter, num_bins = fit_scale(published, simulated, raw, magnitude,
