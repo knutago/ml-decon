@@ -1,0 +1,37 @@
+# M32 field F1 simulation (Monachesi et al. 2011 HRC field): star list -> ideal/observed
+# F435W and F555W images with the empirical PSFs used by Monachesi et al.
+# Personal config: the absolute paths are Knut Olsen's machine. Copy and edit, don't reuse.
+seed: 1
+
+star_list:
+  par_file: config/m32_sim.par
+  isochrone_dir: /Users/knut.olsen/data/AI/Claude/idl_to_python/idllib/isochrones/parsec
+  out_dir: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run
+  bands: [f435w, f555w]
+  reference_band: f555w
+  extinction_law: ccm
+
+image:
+  star_list_file: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run/stars.dat
+  out_dir: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run
+  bands:
+    # Zeropoints: ACS/HRC infinite-aperture VEGAMAG for 1 e-/s (Sirianni et al. 2005).
+    # Exposure times: effective stack depths calibrated against the real images, not the
+    # reference headers' EXPTIME. Sky: from a Q-Q fit of the real images against a star-only
+    # simulation (real = S * sim + B); valid at these exposure times.
+    f435w:
+      psf_fits: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/m32b_psf_v2.fits
+      reference_fits: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/m32b_phase_v2ef.fits
+      zeropoint: 25.187
+      exposure_time: 45000.0
+      sky: 161.0
+    f555w:
+      psf_fits: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/m32v_psf_v2.fits
+      reference_fits: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/m32v_phase_v2ef.fits
+      zeropoint: 25.255
+      exposure_time: 80000.0
+      sky: 230.0
+
+luminosity_function:
+  published_table: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/apj375730t5_ascii.txt
+  out_dir: /Users/knut.olsen/data/InstrumentProjects/AIDecon/forAIproj/sim_run
